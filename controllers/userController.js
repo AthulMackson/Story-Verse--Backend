@@ -7,6 +7,9 @@ export const getProfile = async (req,res) => {
                 username : req.user.username,
                 email : req.user.email,
                 profileImage : req.user.profileImage || "",
+                bio : req.user.bio,
+                followers : req.user.followers,
+                following : req.user.following
             },
         });
     }catch (error) {
@@ -16,6 +19,7 @@ export const getProfile = async (req,res) => {
 
 
 import User from "../models/User.js";
+import cloudinary from "../config/cloudinary.js";
 
 export const updateProfile = async (req, res) => {
   try {
@@ -162,3 +166,174 @@ export const toggleFollowUser =
       });
     }
   };
+  export const updateUsername = async (req, res) => {
+  try {
+
+    const { username } = req.body;
+
+    const user = await User.findById(
+      req.user._id
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    user.username = username;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Username updated",
+      username: user.username,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  }
+};
+export const updateBio = async (req, res) => {
+  try {
+
+    const { bio } = req.body;
+
+    const user = await User.findById(
+      req.user._id
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    user.bio = bio;
+
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: "Bio updated successfully",
+      bio: user.bio,
+    });
+
+  } catch (error) {
+
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+
+  }
+};
+export const updateProfileImage =
+  async (req, res) => {
+
+    try {
+
+      const {
+        profileImage,
+      } = req.body;
+
+      const user =
+        await User.findById(
+          req.user._id
+        );
+
+      if (!user) {
+
+        return res.status(404).json({
+          success: false,
+          message: "User not found",
+        });
+      }
+
+      user.profileImage =
+        profileImage;
+
+      await user.save();
+
+      res.status(200).json({
+        success: true,
+        message:
+          "Profile image updated",
+        profileImage:
+          user.profileImage,
+      });
+
+    } catch (error) {
+
+      res.status(500).json({
+        success: false,
+        message:
+          error.message,
+      });
+    }
+  }; 
+  
+
+export const uploadProfileImage =
+  async (req, res) => {
+
+    try {
+
+      const file =
+        req.file;
+
+      if (!file) {
+
+        return res.status(400).json({
+          success: false,
+          message:
+            "No image selected",
+        });
+      }
+      console.log("USER:", req.user);
+      console.log("FILE:", req.file);
+
+      const result =
+        await cloudinary.uploader.upload(
+          file.path,
+          {
+            folder:
+              "storyverse/profile",
+          }
+        );
+
+      const user =
+        await User.findById(
+          req.user._id
+        );
+
+      user.profileImage =
+        result.secure_url;
+
+      await user.save();
+
+      res.json({
+        success: true,
+        profileImage:
+          result.secure_url,
+      });
+
+    }catch (error) {
+
+      console.log("UPLOAD ERROR:");
+      console.log(error);
+
+      res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
+  }; 

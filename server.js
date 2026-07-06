@@ -14,12 +14,18 @@ connectDB();
 
 const app = express();
 
-app.use(cors());
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use("/api/auth", authRouter);
 app.use("/api/stories",storyRoutes);
 app.use("/api/users", userRoutes);
 console.log("User routes loaded");
+
 
 app.get("/", (req, res) => {
   res.send("Api is running....");
